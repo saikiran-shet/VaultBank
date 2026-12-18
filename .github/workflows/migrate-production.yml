@@ -1,0 +1,23 @@
+name: Migrate production database
+
+on:
+  workflow_dispatch:
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: alembic upgrade head
+        run: alembic upgrade head
+        env:
+          # Use Neon's direct (non-pooled) connection string.
+          DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
